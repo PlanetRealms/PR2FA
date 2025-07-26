@@ -3,7 +3,6 @@ package gg.mylittleplanet.two_factor_auth.cmd;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
-import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import gg.mylittleplanet.two_factor_auth.cmd.arg.AuthCodeArgument;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
