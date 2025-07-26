@@ -4,6 +4,7 @@ import dev.samstevens.totp.exceptions.QrGenerationException;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
 import gg.mylittleplanet.two_factor_auth.cmd.arg.AuthCodeArgument;
+import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAData;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
+import static gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;
 
 public class TwoFactorAuthCommand extends CommandAPICommand {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
@@ -61,17 +63,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                                 // Give the player the map
                                 final PlayerInventory inventory = sender.getInventory();
 
-                                // FIXME add setup
-                                // FIXME make the slot configurable
-                                int mapSlot = inventory.firstEmpty();
-                                if (mapSlot == -1) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FULL_INV.getValue()));
-                                    sounds.get("player-2fa-full-inventory").play(sender);
-                                    return;
-                                } else if (mapSlot > 8)
-                                    // if there is no empty slot in the hotbar just default to the first slot
-                                    mapSlot = 0;
-
+                                final int mapSlot = MLPConfig.MAP_SLOT.getValue();
                                 inventory.setItem(mapSlot, mapItem);
                                 inventory.setHeldItemSlot(mapSlot);
 
@@ -87,6 +79,29 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FAILED_TO_GENERATE_QR_CODE.getValue()));
                                 INSTANCE.getLogger().log(Level.SEVERE, "Failed to generate QR code", e);
                             }
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("cancelsetup")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            if (sender.hasPermission(Player2FAData.PERMISSION)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_CANNOT_CANCEL_SETUP.getValue()));
+                                sounds.get("player-2fa-cannot-cancel-setup").play(sender);
+                                return;
+                            }
+
+                            if (!player2FADataManager.isWaitingForSetup(playerId)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_WAITING_FOR_SETUP.getValue()));
+                                sounds.get("player-2fa-not-waiting-for-setup").play(sender);
+                                return;
+                            }
+
+                            player2FADataManager.removeSetupRequest(playerId);
+                            removeQRCodeMapItem(sender);
+
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_CANCELLED.getValue()));
+                            sounds.get("player-2fa-setup-cancelled").play(sender);
                         })
                 )
                 .withSubcommand(new CommandAPICommand("recovery")

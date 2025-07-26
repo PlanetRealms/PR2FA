@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.map.MapRenderer;
@@ -20,7 +21,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Utility class to create a QR code map item for two-factor authentication setup.
@@ -30,7 +33,7 @@ import java.util.List;
 public class QRCodeMapItem {
 
     public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage) throws IOException {
-        final ItemStack mapItem = MLPConfig.TwoFactorAuth.MAP_ITEM.clone()
+        final ItemStack mapItem = MLPConfig.MAP_ITEM.clone()
                 .builder()
                 .pdcKey(Key.INSTANCE, true)
                 .hideFlags()
@@ -54,6 +57,13 @@ public class QRCodeMapItem {
         mapItem.setItemMeta(mapMeta);
 
         return mapItem;
+    }
+
+    public static void removeQRCodeMapItem(@NotNull Player player) {
+        Arrays.stream(player.getInventory().getContents())
+                .filter(Objects::nonNull)
+                .filter(item -> QRCodeMapItem.Key.INSTANCE.has(item.getItemMeta()))
+                .forEach(item -> player.getInventory().remove(item));
     }
 
     @Getter

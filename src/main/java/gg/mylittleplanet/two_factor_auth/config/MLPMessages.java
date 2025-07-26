@@ -19,7 +19,6 @@ public class MLPMessages {
     }
 
     public static final ConfigProperty<String> PLAYER_2FA_INVALID_CODE_FORMAT = new ConfigProperty<>(CONFIG_FILE, "player-2fa-invalid-code-format");
-    public static final ConfigProperty<String> PLAYER_2FA_FULL_INV = new ConfigProperty<>(CONFIG_FILE, "player-2fa-full-inventory");
     public static final ConfigProperty<String> PLAYER_2FA_SETUP_START = new ConfigProperty<>(CONFIG_FILE, "player-2fa-setup-start");
     public static final ConfigProperty<String> PLAYER_2FA_SETUP_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-2fa-setup-success");
     public static final ConfigProperty<String> PLAYER_2FA_RECOVERY_CODES_LIST = new ConfigProperty<>(CONFIG_FILE, "player-2fa-recovery-codes-list");
@@ -35,4 +34,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_2FA_VERIFY_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-2fa-verify-success");
     public static final ConfigProperty<String> PLAYER_2FA_ACTION_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "player-2fa-action-cancelled");
     public static final ConfigProperty<String> PLAYER_2FA_VERIFY_TIMEOUT = new ConfigProperty<>(CONFIG_FILE, "player-2fa-verify-timeout");
+    public static final ConfigProperty<String> PLAYER_2FA_CANNOT_CANCEL_SETUP = new ConfigProperty<>(CONFIG_FILE, "player-2fa-cannot-cancel-setup");
+    public static final ConfigProperty<String> PLAYER_2FA_NOT_WAITING_FOR_SETUP = new ConfigProperty<>(CONFIG_FILE, "player-2fa-not-waiting-for-setup");
+    public static final ConfigProperty<String> PLAYER_2FA_SETUP_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "player-2fa-setup-cancelled");
 }

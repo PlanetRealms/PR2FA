@@ -7,10 +7,12 @@ mongodb:
   database: mylittleplanet
   uri: ''
 
-map-item:
-  material: FILLED_MAP
-  display: "<color:#00FF00>2FA QR Code Map</color>"
-  lore:
-    - "<gray>Scan this QR code"
-    - "<gray>with your 2FA app to"
-    - "<gray>set up two-factor authentication."
+map:
+  slot: 3
+  item:
+    material: FILLED_MAP
+    display: "<color:#00FF00>2FA QR Code Map</color>"
+    lore:
+      - "<gray>Scan this QR code"
+      - "<gray>with your 2FA app to"
+      - "<gray>set up two-factor authentication."

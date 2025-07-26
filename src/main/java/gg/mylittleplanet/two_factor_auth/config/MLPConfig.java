@@ -28,7 +28,7 @@ public class MLPConfig {
         public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
     }
 
-    public static class TwoFactorAuth {
-        public static final ConfigItemBuilder MAP_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("map-item"));
-    }
+
+    public static final ConfigProperty<Integer> MAP_SLOT = new ConfigProperty<>(CONFIG_FILE, "map.slot");
+    public static final ConfigItemBuilder MAP_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("map.item"));
 }

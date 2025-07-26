@@ -1,9 +1,4 @@
 {
-  "player-2fa-full-inventory": {
-    "sound": "minecraft:entity.item.pickup",
-    "volume": 0.8,
-    "pitch": 1.0
-  },
   "player-2fa-setup-start": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
@@ -58,5 +53,20 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "player-2fa-cannot-cancel-setup": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-not-waiting-for-setup": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-setup-cancelled": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

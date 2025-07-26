@@ -3,7 +3,6 @@ package gg.mylittleplanet.two_factor_auth.player;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.event.Player2FASuccessfulSetupEvent;
 import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
-import gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -30,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
+import static gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;
 import static gg.mylittleplanet.two_factor_auth.player.Player2FAData.PERMISSION;
 
 /**
@@ -79,7 +79,7 @@ public class Player2FAListener implements Listener {
         player2FADataManager.removeSetupRequest(playerId);
         player2FADataManager.removeFromCache(playerId);
 
-        this.removeQRCodeMapItem(player);
+        removeQRCodeMapItem(player);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -234,7 +234,7 @@ public class Player2FAListener implements Listener {
         final Player player = Bukkit.getPlayer(event.getPlayerId());
         if (player != null && player.isOnline()) {
             // message and sound is already handled in the command
-            this.removeQRCodeMapItem(player);
+            removeQRCodeMapItem(player);
             this.printRecoveryCodes(player, event.getData().getRecoveryCodes());
         }
     }
@@ -265,12 +265,5 @@ public class Player2FAListener implements Listener {
             cancellable.setCancelled(true);
 
         player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ACTION_CANCELLED.getValue()));
-    }
-
-    private void removeQRCodeMapItem(Player player) {
-        Arrays.stream(player.getInventory().getContents())
-                .filter(Objects::nonNull)
-                .filter(item -> QRCodeMapItem.Key.INSTANCE.has(item.getItemMeta()))
-                .forEach(item -> player.getInventory().remove(item));
     }
 }

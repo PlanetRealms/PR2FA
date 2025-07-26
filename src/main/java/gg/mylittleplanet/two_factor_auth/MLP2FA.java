@@ -6,8 +6,10 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
+import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
@@ -44,6 +46,7 @@ public final class MLP2FA extends JavaPlugin {
 
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.sounds.loadAction(true);
+        InitializeStatic.initializeAll(MLPMessages.class);
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
                 MongoDB.URI.getValue(),

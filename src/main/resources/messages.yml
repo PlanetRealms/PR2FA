@@ -1,5 +1,4 @@
 player-2fa-invalid-code-format: "<red>Invalid 2FA code format! Please make sure to enter a valid 6-digit code from your authenticator app."
-player-2fa-full-inventory: "<red>There is no empty slot in your inventory. Please make sure to have an empty slot before setting up 2FA."
 player-2fa-setup-start: "<green>2FA setup started! You've been given a map with a QR code. Scan it with your authenticator app to get the code.
 <newline>After that, use the command <yellow>/2fa verify <code> <green>to complete the setup."
 player-2fa-setup-success: "<green>2FA setup completed successfully! You are now protected with two-factor authentication."
@@ -17,3 +16,6 @@ player-2fa-invalid-code: "<red>Invalid 2FA code! Please make sure to enter the c
 player-2fa-verify-success: "<green>2FA verification successful! You can now use your account with 2FA protection."
 player-2fa-action-cancelled: "<red>Please verify your account with 2FA code first"
 player-2fa-verify-timeout: "<red>2FA verification timed out! Please try again using the command <yellow>/2fa verify <code> <green>with the code from your authenticator app."
+player-2fa-cannot-cancel-setup: "<red>2FA cannot be cancelled for your account. Please complete the setup process or contact an administrator for assistance."
+player-2fa-not-waiting-for-setup: "<red>You are not currently waiting for 2FA setup. Please start the setup process using the command <yellow>/2fa setup <green>if you wish to enable 2FA."
+player-2fa-setup-cancelled: "<red>2FA setup has been cancelled. You can start the setup process again using the command <yellow>/2fa setup <green>if you wish to enable 2FA."
