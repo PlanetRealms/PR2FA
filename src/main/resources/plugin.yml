@@ -1,0 +1,8 @@
+name: MLP2FA
+version: '${version}'
+main: gg.mylittleplanet.two_factor_auth.MLP2FA
+api-version: '1.21'
+authors:
+  - Wega
+depend:
+  - MLPToolkit
