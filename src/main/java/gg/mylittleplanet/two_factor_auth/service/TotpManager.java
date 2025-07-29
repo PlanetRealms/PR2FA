@@ -23,7 +23,7 @@ public class TotpManager {
     public static final class Config {
         public static final int DEFAULT_CODE_DIGITS = 6;
         public static final int DEFAULT_TIME_PERIOD = 30;
-        public static final HashingAlgorithm DEFAULT_ALGORITHM = HashingAlgorithm.SHA256;
+        public static final HashingAlgorithm DEFAULT_ALGORITHM = HashingAlgorithm.SHA1;
         public static final int RECOVERY_CODE_LENGTH = 8;
         public static final int RECOVERY_CODES_COUNT = 10;
     }
