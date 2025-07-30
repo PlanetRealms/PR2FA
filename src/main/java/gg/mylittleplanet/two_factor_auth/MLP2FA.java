@@ -56,7 +56,7 @@ public final class MLP2FA extends JavaPlugin {
                 MongoDB.PASSWORD.getValue(),
                 MongoDB.AUTH.getValue(),
                 MongoDB.DATABASE.getValue(),
-                MongoHandler.getCodecRegistry()
+                MongoHandler.getCodecRegistry(null)
         );
 
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
