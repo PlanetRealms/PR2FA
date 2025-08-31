@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
@@ -23,6 +24,7 @@ import java.time.Duration;
 public final class MLP2FA extends JavaPlugin {
     public static MLP2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
+    private PluginMessagingChannel pluginMessagingChannel;
 
     private Gson gson;
     private MLPSounds sounds;
@@ -59,6 +61,7 @@ public final class MLP2FA extends JavaPlugin {
                 MongoHandler.getCodecRegistry(null)
         );
 
+        this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
 

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.two_factor_auth.player;
 
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.event.Player2FASuccessfulSetupEvent;
 import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
@@ -37,6 +38,7 @@ import static gg.mylittleplanet.two_factor_auth.player.Player2FAData.PERMISSION;
  * Blocks player actions if they are waiting for 2FA verification or setup.
  */
 public class Player2FAListener implements Listener {
+    private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -222,9 +224,10 @@ public class Player2FAListener implements Listener {
 
         final Player player = Bukkit.getPlayer(playerId);
         if (player != null && player.isOnline()) {
-            player.kick(
-                    ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_TIMEOUT.getValue()),
-                    PlayerKickEvent.Cause.PLUGIN
+            pluginMessagingChannel.kickPlayer(
+                    player,
+                    player.getName(),
+                    ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_TIMEOUT.getValue())
             );
         }
     }
