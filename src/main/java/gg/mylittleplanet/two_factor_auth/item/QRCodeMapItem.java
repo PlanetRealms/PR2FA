@@ -4,7 +4,6 @@ import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.MapImageRenderer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,7 @@ import java.util.Objects;
 @UtilityClass
 public class QRCodeMapItem {
 
-    public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage) throws IOException {
+    public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage, @NotNull String code) throws IOException {
         final ItemStack mapItem = MLPConfig.MAP_ITEM.clone()
                 .builder()
                 .pdcKey(Key.INSTANCE, true)
@@ -50,7 +49,7 @@ public class QRCodeMapItem {
             mapView.removeRenderer(renderer);
 
         // Add our QR code renderer
-        mapView.addRenderer(new MapImageRenderer(qrCodeImage));
+        mapView.addRenderer(new QRCodeImageRenderer(qrCodeImage, code));
 
         // Set the map ID on the item
         mapMeta.setMapView(mapView);
