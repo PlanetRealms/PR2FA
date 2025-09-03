@@ -29,7 +29,6 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
-import static gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;
 
 public class TwoFactorAuthCommand extends CommandAPICommand {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
@@ -59,7 +58,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                                     final ByteArrayInputStream inputStream = new ByteArrayInputStream(setupResult.qrCodeBytes());
                                     final BufferedImage qrCodeImage = ImageIO.read(inputStream);
 
-                                    final ItemStack mapItem = QRCodeMapItem.getNew(qrCodeImage);
+                                    final ItemStack mapItem = QRCodeMapItem.getNew(qrCodeImage, setupResult.secret());
 
                                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                         // Give the player the map
@@ -102,7 +101,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                             }
 
                             player2FADataManager.removeSetupRequest(playerId);
-                            removeQRCodeMapItem(sender);
+                            // removeQRCodeMapItem(sender);
 
                             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_CANCELLED.getValue()));
                             sounds.get("player-2fa-setup-cancelled").play(sender);
