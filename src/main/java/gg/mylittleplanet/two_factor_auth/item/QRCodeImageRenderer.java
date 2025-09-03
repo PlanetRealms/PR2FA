@@ -57,7 +57,7 @@ public class QRCodeImageRenderer extends MapRenderer {
     /**
      * Scales the image to the specified size.
      */
-    private BufferedImage resize(BufferedImage image, Dimension size) throws IOException {
+    private BufferedImage resize(BufferedImage image, Dimension size) {
         BufferedImage resized = new BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = resized.createGraphics();
         g.drawImage(image, 0, 0, size.width, size.height, null);
