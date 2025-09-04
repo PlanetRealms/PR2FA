@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.lang.ref.SoftReference;
 
 /**
@@ -23,7 +22,7 @@ public class QRCodeImageRenderer extends MapRenderer {
      * @param bufferedImage QR code image
      * @param codeText The string (code) to render at the bottom of the map
      */
-    public QRCodeImageRenderer(@NotNull BufferedImage bufferedImage, @NotNull String codeText) throws IOException {
+    public QRCodeImageRenderer(@NotNull BufferedImage bufferedImage, @NotNull String codeText) {
         this.cacheImage = new SoftReference<>(resize(bufferedImage, new Dimension(128, 128)));
         this.codeText = codeText;
     }
@@ -42,7 +41,7 @@ public class QRCodeImageRenderer extends MapRenderer {
 
             // Draw the code text at the bottom of the QR code
             // Assuming the QR code image has some padding at the bottom
-            canvas.drawText(8, img.getHeight() - 10, MinecraftFont.Font, "Secret: " + codeText);
+            canvas.drawText(8, img.getHeight() - 10, MinecraftFont.Font, codeText);
 
             this.hasRendered = true;
         } else {

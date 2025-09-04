@@ -37,7 +37,7 @@ public class TotpManager {
     private final TimeProvider timeProvider;
 
     public TotpManager() {
-        this.secretGenerator = new DefaultSecretGenerator(8);
+        this.secretGenerator = new DefaultSecretGenerator(16);
         this.qrGenerator = new ZxingPngQrGenerator();
         this.timeProvider = new SystemTimeProvider();
         this.codeGenerator = new DefaultCodeGenerator(Config.DEFAULT_ALGORITHM, Config.DEFAULT_CODE_DIGITS);
