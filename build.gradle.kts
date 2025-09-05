@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
     id("io.freefair.lombok") version "8.14"
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.17"
-    id("com.gradleup.shadow") version "9.0.0-rc1"
+    id("com.gradleup.shadow") version "9.1.0"
 }
 
 repositories {
