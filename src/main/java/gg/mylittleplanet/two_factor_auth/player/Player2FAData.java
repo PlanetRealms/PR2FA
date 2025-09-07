@@ -14,7 +14,7 @@ import java.util.UUID;
  * This is the data that is then stored in the database.
  */
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Setter
 @Getter
 @Entity(value = "players.2fa", useDiscriminator = false)
