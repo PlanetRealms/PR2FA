@@ -21,7 +21,7 @@ public class AuthCodeArgument extends CustomArgument<String, String> {
             final String code = info.currentInput().replace(" ", "");
             if (!SIX_DIGIT_PATTERN.matcher(code).matches()) {
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_2FA_INVALID_CODE_FORMAT.getValue()
+                        MLPMessages.PLAYER_2FA_INVALID_CODE_FORMAT.get()
                 ));
             }
             return code;

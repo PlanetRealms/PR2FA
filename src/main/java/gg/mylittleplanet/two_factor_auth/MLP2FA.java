@@ -7,8 +7,8 @@ import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
+import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
@@ -19,6 +19,8 @@ import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
+
+import static gg.mylittleplanet.toolkit.utils.InitializeStatic.initializeAll;
 
 @Getter
 public final class MLP2FA extends JavaPlugin {
@@ -48,16 +50,17 @@ public final class MLP2FA extends JavaPlugin {
 
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.sounds.loadAction(true);
-        InitializeStatic.initializeAll(MLPMessages.class);
+        initializeAll(MLPConfig.class);
+        initializeAll(MLPMessages.class);
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
-                MongoDB.URI.getValue(),
-                MongoDB.HOST.getValue(),
-                MongoDB.PORT.getValue(),
-                MongoDB.USERNAME.getValue(),
-                MongoDB.PASSWORD.getValue(),
-                MongoDB.AUTH.getValue(),
-                MongoDB.DATABASE.getValue(),
+                MongoDB.URI.get(),
+                MongoDB.HOST.get(),
+                MongoDB.PORT.get(),
+                MongoDB.USERNAME.get(),
+                MongoDB.PASSWORD.get(),
+                MongoDB.AUTH.get(),
+                MongoDB.DATABASE.get(),
                 MongoHandler.getCodecRegistry(null)
         );
 

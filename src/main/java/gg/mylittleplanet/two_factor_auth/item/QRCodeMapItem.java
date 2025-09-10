@@ -32,7 +32,7 @@ import java.util.Objects;
 public class QRCodeMapItem {
 
     public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage, @NotNull String code) throws IOException {
-        final ItemStack mapItem = MLPConfig.MAP_ITEM.clone()
+        final ItemStack mapItem = MLPConfig.MAP_ITEM.get().clone()
                 .builder()
                 .pdcKey(Key.INSTANCE, true)
                 .hideFlags()
