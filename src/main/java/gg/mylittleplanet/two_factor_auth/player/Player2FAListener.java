@@ -227,7 +227,7 @@ public class Player2FAListener implements Listener {
             pluginMessagingChannel.kickPlayer(
                     player,
                     player.getName(),
-                    ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_TIMEOUT.getValue())
+                    ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_TIMEOUT.get())
             );
         }
     }
@@ -244,7 +244,7 @@ public class Player2FAListener implements Listener {
 
     private void printRecoveryCodes(Player player, List<String> recoveryCodes) {
         final List<Component> codesComponents = new ArrayList<>();
-        final String codeEntry = MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST_ENTRY.getValue();
+        final String codeEntry = MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST_ENTRY.get();
 
         for (String code : recoveryCodes) {
             codesComponents.add(ColorUtils.color(
@@ -256,7 +256,7 @@ public class Player2FAListener implements Listener {
         final Component joinedCodeEntries = Component.join(JoinConfiguration.newlines(), codesComponents);
 
         final Component finalMsg = ColorUtils.color(
-                MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST.getValue(),
+                MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST.get(),
                 Placeholder.component("code_list", joinedCodeEntries),
                 Placeholder.parsed("all_codes", String.join(" ", recoveryCodes))
         );
@@ -267,6 +267,6 @@ public class Player2FAListener implements Listener {
         if (cancellable != null)
             cancellable.setCancelled(true);
 
-        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ACTION_CANCELLED.getValue()));
+        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ACTION_CANCELLED.get()));
     }
 }
