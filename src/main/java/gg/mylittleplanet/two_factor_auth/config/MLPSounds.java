@@ -19,7 +19,8 @@ public class MLPSounds extends SavingDataMapManager<String, ConfigSound> {
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "sounds.json"),
-                new TypeToken<Map<String, ConfigSound>>() {}.getType()
+                new TypeToken<Map<String, ConfigSound>>() {}.getType(),
+                true
         );
     }
 
