@@ -12,7 +12,7 @@ public class MLPConfig extends ConfigPropertyClass {
     public static MLPConfig INSTANCE;
 
     public MLPConfig() {
-        super(FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
+        super(MLP2FA.INSTANCE, FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
         INSTANCE = this;
     }
 

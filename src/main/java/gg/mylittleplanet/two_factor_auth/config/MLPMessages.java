@@ -11,7 +11,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static MLPMessages INSTANCE;
 
     public MLPMessages() {
-        super(FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "messages.yml")));
+        super(MLP2FA.INSTANCE, FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "messages.yml")));
         INSTANCE = this;
     }
 
