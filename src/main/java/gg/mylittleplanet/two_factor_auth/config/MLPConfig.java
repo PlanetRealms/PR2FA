@@ -26,6 +26,14 @@ public class MLPConfig extends ConfigPropertyClass {
         public static final ConfigProperty<String> URI = new ConfigProperty<>("mongodb.uri");
     }
 
+    public static class RabbitMQ {
+        public static final ConfigProperty<String> HOST = new ConfigProperty<>("rabbitmq.host");
+        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("rabbitmq.port");
+        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>("rabbitmq.username");
+        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>("rabbitmq.password");
+        public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>("rabbitmq.events-exchange");
+    }
+
 
     public static final ConfigProperty<Integer> MAP_SLOT = new ConfigProperty<>("map.slot");
     public static final ConfigItemBuilderConfigProperty MAP_ITEM = new ConfigItemBuilderConfigProperty("map.item");
