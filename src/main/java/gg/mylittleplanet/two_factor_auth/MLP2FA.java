@@ -2,10 +2,11 @@ package gg.mylittleplanet.two_factor_auth;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.file.FileLoader;
+import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
@@ -20,12 +21,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
 
-import static gg.mylittleplanet.toolkit.utils.InitializeStatic.initializeAll;
+import static gg.mylittleplanet.commons.utils.InitializeStatic.initializeAll;
 
 @Getter
 public final class MLP2FA extends JavaPlugin {
     public static MLP2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
+    private FileLoader fileLoader;
     private PluginMessagingChannel pluginMessagingChannel;
 
     private Gson gson;
@@ -33,12 +35,19 @@ public final class MLP2FA extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
     private Datastore mongoDatastore;
 
+    // FIXME finish this
+//    private RabbitManager rabbitManager;
+//    private EventBus<ProxyEvent> localEventBus;
+//    private RabbitEventBus<ProxyEvent> remoteEventBus;
+//    private RemoteListener rabbitListener;
+
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
 
     @Override
     public void onLoad() {
         INSTANCE = this;
+        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
     }
 
     @Override
@@ -76,4 +85,42 @@ public final class MLP2FA extends JavaPlugin {
     public void onDisable() {
         taskScheduler.cancelAllTasks();
     }
+
+//    private CompletableFuture<Void> initializeMessageQueue() {
+//        this.rabbitManager = new RabbitManager(
+//                RabbitMQ.USERNAME.get(),
+//                RabbitMQ.PASSWORD.get(),
+//                RabbitMQ.HOST.get(),
+//                RabbitMQ.PORT.get()
+//        );
+//
+//        final CompletableFuture<Void> future = new CompletableFuture<>();
+//
+//        taskScheduler.schedule(Tasks.async(this, ctx -> {
+//            this.rabbitManager.initializeConnection();
+//
+//            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
+//                @Override
+//                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+//                    ErrorLog.unexpectedError("Error dispatching event: " + e, throwable);
+//                }
+//            };
+//            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
+//
+//            this.remoteEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId, ProxyEvent.class);
+//            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
+//            try {
+//                final String queueName = serverId + ".events";
+//                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
+//                // all events will also be run asynchronously in their respective listeners
+//                this.rabbitListener.startListening(queueName);
+//                future.complete(null);
+//            } catch (IOException e) {
+//                ErrorLog.unexpectedError("Failed to initialize RabbitMQ listener", e);
+//                future.completeExceptionally(e);
+//            }
+//        }));
+//
+//        return future;
+//    }
 }

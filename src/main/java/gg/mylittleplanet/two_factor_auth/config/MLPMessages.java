@@ -2,7 +2,6 @@ package gg.mylittleplanet.two_factor_auth.config;
 
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 
 import java.io.File;
@@ -11,7 +10,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static MLPMessages INSTANCE;
 
     public MLPMessages() {
-        super(MLP2FA.INSTANCE, FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "messages.yml")));
+        super(MLP2FA.INSTANCE, MLP2FA.INSTANCE.getFileLoader().loadSingleFile(new File(MLP2FA.INSTANCE.getDataFolder(), "messages.yml")));
         INSTANCE = this;
     }
 

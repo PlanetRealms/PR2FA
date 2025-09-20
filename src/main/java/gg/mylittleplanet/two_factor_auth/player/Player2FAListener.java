@@ -1,12 +1,12 @@
 package gg.mylittleplanet.two_factor_auth.player;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.event.Player2FASuccessfulSetupEvent;
 import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -27,7 +27,9 @@ import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.*;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 import static gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;

@@ -2,11 +2,11 @@ package gg.mylittleplanet.two_factor_auth.player;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorSetupResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +47,6 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
                             }
                         })
                         .build(),
-                plugin,
                 datastore,
                 Player2FAData.class,
                 uuid -> uuid // UUID is already the Morphia @Id
@@ -63,6 +62,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
      */
     public void addSetupRequest(@NotNull UUID playerId, @NotNull TwoFactorSetupResult setupResult) {
         setupCache.put(playerId, setupResult);
+        // FIXME block velocity commands
     }
 
     /**
@@ -84,6 +84,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
      */
     public void removeSetupRequest(@NotNull UUID playerId) {
         setupCache.invalidate(playerId);
+        // FIXME unblock velocity commands
     }
 
     /**
@@ -95,6 +96,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
      */
     public void addVerificationRequest(@NotNull UUID playerId, @NotNull Player2FAData data) {
         waitingForVerificationCache.put(playerId, data);
+        // FIXME block velocity commands
     }
 
     /**
@@ -139,6 +141,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
      */
     public void removeWaitingForVerification(@NotNull UUID playerId) {
         waitingForVerificationCache.invalidate(playerId);
+        // FIXME unblock velocity commands
     }
 
     @Override

@@ -2,8 +2,8 @@ package gg.mylittleplanet.two_factor_auth.cmd.arg;
 
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 
 import java.util.regex.Pattern;
 
