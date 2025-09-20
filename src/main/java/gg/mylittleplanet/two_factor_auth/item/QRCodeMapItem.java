@@ -1,9 +1,9 @@
 package gg.mylittleplanet.two_factor_auth.item;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
+import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
-import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

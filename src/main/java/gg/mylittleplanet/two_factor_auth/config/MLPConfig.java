@@ -3,16 +3,16 @@ package gg.mylittleplanet.two_factor_auth.config;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 
 import java.io.File;
+
 
 public class MLPConfig extends ConfigPropertyClass {
     public static MLPConfig INSTANCE;
 
     public MLPConfig() {
-        super(MLP2FA.INSTANCE, FileLoader.loadSingleFile(MLP2FA.INSTANCE, new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
+        super(MLP2FA.INSTANCE, MLP2FA.INSTANCE.getFileLoader().loadSingleFile(new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
         INSTANCE = this;
     }
 
