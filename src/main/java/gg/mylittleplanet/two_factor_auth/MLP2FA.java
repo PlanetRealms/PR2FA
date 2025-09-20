@@ -5,21 +5,36 @@ import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
+import gg.mylittleplanet.event.EventSubscription;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.bus.SimpleEventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
+import gg.mylittleplanet.event.registry.EventRegistry;
+import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
+import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
+import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEvent;
+import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEventBus;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 import static gg.mylittleplanet.commons.utils.InitializeStatic.initializeAll;
 
@@ -27,6 +42,7 @@ import static gg.mylittleplanet.commons.utils.InitializeStatic.initializeAll;
 public final class MLP2FA extends JavaPlugin {
     public static MLP2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
+    private final String serverId = "backend";
     private FileLoader fileLoader;
     private PluginMessagingChannel pluginMessagingChannel;
 
@@ -35,11 +51,11 @@ public final class MLP2FA extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
     private Datastore mongoDatastore;
 
-    // FIXME finish this
-//    private RabbitManager rabbitManager;
-//    private EventBus<ProxyEvent> localEventBus;
-//    private RabbitEventBus<ProxyEvent> remoteEventBus;
-//    private RemoteListener rabbitListener;
+    private final EventRegistry<ProxyEvent> localEventRegistry = new SimpleEventRegistry<>(ProxyEvent.class);
+    private RabbitManager rabbitManager;
+    private EventBus<ProxyEvent> localEventBus;
+    private ProxyEventBus proxyEventBus;
+    private RabbitListener<ProxyEvent> rabbitListener;
 
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
@@ -86,41 +102,41 @@ public final class MLP2FA extends JavaPlugin {
         taskScheduler.cancelAllTasks();
     }
 
-//    private CompletableFuture<Void> initializeMessageQueue() {
-//        this.rabbitManager = new RabbitManager(
-//                RabbitMQ.USERNAME.get(),
-//                RabbitMQ.PASSWORD.get(),
-//                RabbitMQ.HOST.get(),
-//                RabbitMQ.PORT.get()
-//        );
-//
-//        final CompletableFuture<Void> future = new CompletableFuture<>();
-//
-//        taskScheduler.schedule(Tasks.async(this, ctx -> {
-//            this.rabbitManager.initializeConnection();
-//
-//            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
-//                @Override
-//                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-//                    ErrorLog.unexpectedError("Error dispatching event: " + e, throwable);
-//                }
-//            };
-//            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
-//
-//            this.remoteEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId, ProxyEvent.class);
-//            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
-//            try {
-//                final String queueName = serverId + ".events";
-//                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
-//                // all events will also be run asynchronously in their respective listeners
-//                this.rabbitListener.startListening(queueName);
-//                future.complete(null);
-//            } catch (IOException e) {
-//                ErrorLog.unexpectedError("Failed to initialize RabbitMQ listener", e);
-//                future.completeExceptionally(e);
-//            }
-//        }));
-//
-//        return future;
-//    }
+    private CompletableFuture<Void> initializeMessageQueue() {
+        this.rabbitManager = new RabbitManager(
+                RabbitMQ.USERNAME.get(),
+                RabbitMQ.PASSWORD.get(),
+                RabbitMQ.HOST.get(),
+                RabbitMQ.PORT.get()
+        );
+
+        final CompletableFuture<Void> future = new CompletableFuture<>();
+
+        taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.rabbitManager.initializeConnection();
+
+            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
+                @Override
+                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+                    getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
+                }
+            };
+            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
+
+            this.proxyEventBus = new ProxyEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
+            try {
+                final String queueName = serverId + ".events";
+                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
+                // all events will also be run asynchronously in their respective listeners
+                this.rabbitListener.startListening(queueName);
+                future.complete(null);
+            } catch (IOException e) {
+                this.getLogger().log(Level.SEVERE, "Error initializing RabbitMQ", e);
+                future.completeExceptionally(e);
+            }
+        }));
+
+        return future;
+    }
 }

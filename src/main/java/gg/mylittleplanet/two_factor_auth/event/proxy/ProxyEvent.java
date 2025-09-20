@@ -1,6 +1,7 @@
-package gg.mylittleplanet.two_factor_auth.event.rabbit;
+package gg.mylittleplanet.two_factor_auth.event.proxy;
 
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -11,7 +12,6 @@ public abstract class ProxyEvent implements RabbitEvent {
 
     @Override
     public @NotNull String getInstanceId() {
-        return "backend";
+        return MLP2FA.INSTANCE.getServerId();
     }
-
 }
