@@ -88,6 +88,7 @@ public final class MLP2FA extends JavaPlugin {
                 MongoDB.DATABASE.get(),
                 MongoHandler.getCodecRegistry(null)
         );
+        this.initializeMessageQueue();
 
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);

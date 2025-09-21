@@ -34,7 +34,6 @@ public class MLPConfig extends ConfigPropertyClass {
         public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>("rabbitmq.events-exchange");
     }
 
-
     public static final ConfigProperty<Integer> MAP_SLOT = new ConfigProperty<>("map.slot");
     public static final ConfigItemBuilderConfigProperty MAP_ITEM = new ConfigItemBuilderConfigProperty("map.item");
 }
