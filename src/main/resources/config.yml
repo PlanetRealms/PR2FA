@@ -1,3 +1,5 @@
+server-id: GI1 # Game Instance 1 - every server should have a unique ID
+
 mongodb:
   host: 127.0.0.1
   port: 27017

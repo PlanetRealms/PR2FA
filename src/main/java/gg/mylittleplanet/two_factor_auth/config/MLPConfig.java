@@ -16,6 +16,8 @@ public class MLPConfig extends ConfigPropertyClass {
         INSTANCE = this;
     }
 
+    public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");
+
     public static class MongoDB {
         public static final ConfigProperty<String> HOST = new ConfigProperty<>("mongodb.host");
         public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("mongodb.port");

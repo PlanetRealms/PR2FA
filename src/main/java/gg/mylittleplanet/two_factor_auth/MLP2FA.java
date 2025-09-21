@@ -42,7 +42,7 @@ import static gg.mylittleplanet.commons.utils.InitializeStatic.initializeAll;
 public final class MLP2FA extends JavaPlugin {
     public static MLP2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
-    private final String serverId = "backend";
+    private String serverId;
     private FileLoader fileLoader;
     private PluginMessagingChannel pluginMessagingChannel;
 
@@ -77,6 +77,7 @@ public final class MLP2FA extends JavaPlugin {
         this.sounds.loadAction(true);
         initializeAll(MLPConfig.class);
         initializeAll(MLPMessages.class);
+        this.serverId = MLPConfig.SERVER_ID.get();
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
                 MongoDB.URI.get(),
