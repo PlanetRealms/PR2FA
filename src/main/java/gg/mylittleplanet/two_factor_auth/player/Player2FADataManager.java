@@ -7,7 +7,6 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
-import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEventBus;
 import gg.mylittleplanet.two_factor_auth.event.proxy.impl.Proxy2FAVerifyStartEvent;
 import gg.mylittleplanet.two_factor_auth.event.proxy.impl.Proxy2FAVerifySuccessEvent;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorSetupResult;
@@ -33,7 +32,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
                 }
             })
             .build();
-    private final ProxyEventBus eventBus;
+    private final MLP2FA plugin;
 
     public Player2FADataManager(@NotNull MLP2FA plugin,
                                 @NotNull Datastore datastore
@@ -56,7 +55,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
                 uuid -> uuid // UUID is already the Morphia @Id
         );
 
-        this.eventBus = plugin.getProxyEventBus();
+        this.plugin = plugin;
     }
 
     /**
@@ -70,7 +69,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         setupCache.put(playerId, setupResult);
 
         // block velocity commands
-        eventBus.post(new Proxy2FAVerifyStartEvent(playerId));
+        plugin.getProxyEventBus().post(new Proxy2FAVerifyStartEvent(playerId));
     }
 
     /**
@@ -94,7 +93,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         setupCache.invalidate(playerId);
 
         // unblock velocity commands
-        eventBus.post(new Proxy2FAVerifySuccessEvent(playerId));
+        plugin.getProxyEventBus().post(new Proxy2FAVerifySuccessEvent(playerId));
     }
 
     /**
@@ -108,7 +107,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         waitingForVerificationCache.put(playerId, data);
 
         // block velocity commands
-        eventBus.post(new Proxy2FAVerifyStartEvent(playerId));
+        plugin.getProxyEventBus().post(new Proxy2FAVerifyStartEvent(playerId));
     }
 
     /**
@@ -155,7 +154,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         waitingForVerificationCache.invalidate(playerId);
 
         // unblock velocity commands
-        eventBus.post(new Proxy2FAVerifySuccessEvent(playerId));
+        plugin.getProxyEventBus().post(new Proxy2FAVerifySuccessEvent(playerId));
     }
 
     @Override
