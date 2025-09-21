@@ -108,7 +108,7 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                             sounds.get("player-2fa-setup-cancelled").play(sender);
                         })
                 )
-                .thenNestedWithHelp(
+                .thenNestedWithUsage(
                         new LiteralArgument("recovery"),
                         new GreedyStringArgument("recoveryCode")
                                 .executesPlayer((sender, args) -> {
@@ -168,7 +168,7 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                             }));
                         })
                 )
-                .thenNestedWithHelp(
+                .thenNestedWithUsage(
                         new LiteralArgument("verify"),
                         new AuthCodeArgument()
                                 .executesPlayer((sender, args) -> {
