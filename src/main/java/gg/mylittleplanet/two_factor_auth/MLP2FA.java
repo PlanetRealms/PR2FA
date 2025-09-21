@@ -13,9 +13,11 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.two_factor_auth.cmd.AdminTwoFactorAuthCommand;
 import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
@@ -79,6 +81,9 @@ public final class MLP2FA extends JavaPlugin {
         initializeAll(MLPMessages.class);
         this.serverId = MLPConfig.SERVER_ID.get();
 
+        UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
+        UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
+
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
                 MongoDB.URI.get(),
                 MongoDB.HOST.get(),
@@ -96,6 +101,8 @@ public final class MLP2FA extends JavaPlugin {
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
 
         new TwoFactorAuthCommand();
+        new AdminTwoFactorAuthCommand();
+
         new Player2FAListener();
     }
 

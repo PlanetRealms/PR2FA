@@ -1,9 +1,10 @@
 package gg.mylittleplanet.two_factor_auth.cmd;
 
 import dev.samstevens.totp.exceptions.QrGenerationException;
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.cmd.arg.AuthCodeArgument;
@@ -30,7 +31,7 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
-public class TwoFactorAuthCommand extends CommandAPICommand {
+public class TwoFactorAuthCommand extends UsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -39,7 +40,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
     public TwoFactorAuthCommand() {
         super("2fa");
 
-        this.withSubcommand(new CommandAPICommand("setup")
+        this.then(new LiteralArgument("setup")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -84,7 +85,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                .withSubcommand(new CommandAPICommand("cancelsetup")
+                .then(new LiteralArgument("cancelsetup")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
@@ -107,38 +108,39 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                             sounds.get("player-2fa-setup-cancelled").play(sender);
                         })
                 )
-                .withSubcommand(new CommandAPICommand("recovery")
-                        .withArguments(new GreedyStringArgument("recoveryCode"))
-                        .executesPlayer((sender, args) -> {
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID playerId = sender.getUniqueId();
-                                String recoveryCode = args.getUnchecked(0);
-                                assert recoveryCode != null;
-                                recoveryCode = recoveryCode.replace(" ", "");
+                .thenNestedWithUsage(
+                        new LiteralArgument("recovery"),
+                        new GreedyStringArgument("recoveryCode")
+                                .executesPlayer((sender, args) -> {
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                        final UUID playerId = sender.getUniqueId();
+                                        String recoveryCode = args.getUnchecked(0);
+                                        assert recoveryCode != null;
+                                        recoveryCode = recoveryCode.replace(" ", "");
 
-                                final Player2FAData player2FAData = player2FADataManager.get(playerId);
-                                if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
-                                    sounds.get("player-2fa-not-enabled").play(sender);
-                                    return;
-                                }
+                                        final Player2FAData player2FAData = player2FADataManager.get(playerId);
+                                        if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
+                                            sounds.get("player-2fa-not-enabled").play(sender);
+                                            return;
+                                        }
 
-                                final boolean success = twoFactorService.verifyRecoveryCode(player2FAData, recoveryCode);
-                                if (success) {
-                                    // remove the data and he will need to do the setup again to re-enable 2FA
-                                    player2FADataManager.remove(playerId);
-                                    player2FADataManager.removeWaitingForVerification(playerId);
+                                        final boolean success = twoFactorService.verifyRecoveryCode(player2FAData, recoveryCode);
+                                        if (success) {
+                                            // remove the data and he will need to do the setup again to re-enable 2FA
+                                            player2FADataManager.remove(playerId);
+                                            player2FADataManager.removeWaitingForVerification(playerId);
 
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_SUCCESS.get()));
-                                    sounds.get("player-2fa-recovery-success").play(sender);
-                                } else {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_FAILED.get()));
-                                    sounds.get("player-2fa-recovery-failed").play(sender);
-                                }
-                            }));
-                        })
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_SUCCESS.get()));
+                                            sounds.get("player-2fa-recovery-success").play(sender);
+                                        } else {
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_FAILED.get()));
+                                            sounds.get("player-2fa-recovery-failed").play(sender);
+                                        }
+                                    }));
+                                })
                 )
-                .withSubcommand(new CommandAPICommand("disable")
+                .then(new LiteralArgument("disable")
                         .executesPlayer((sender, args) -> {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID playerId = sender.getUniqueId();
@@ -166,63 +168,64 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                .withSubcommand(new CommandAPICommand("verify")
-                        .withArguments(new AuthCodeArgument())
-                        .executesPlayer((sender, args) -> {
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID playerId = sender.getUniqueId();
-                                final String code = args.getUnchecked(0);
-                                assert code != null;
+                .thenNestedWithUsage(
+                        new LiteralArgument("verify"),
+                        new AuthCodeArgument()
+                                .executesPlayer((sender, args) -> {
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                        final UUID playerId = sender.getUniqueId();
+                                        final String code = args.getUnchecked(0);
+                                        assert code != null;
 
-                                if (player2FADataManager.isWaitingForSetup(playerId)) {
-                                    final TwoFactorSetupResult setupResult = player2FADataManager.getSetupRequest(playerId);
-                                    assert setupResult != null;
+                                        if (player2FADataManager.isWaitingForSetup(playerId)) {
+                                            final TwoFactorSetupResult setupResult = player2FADataManager.getSetupRequest(playerId);
+                                            assert setupResult != null;
 
-                                    final Player2FAData player2FAData = new Player2FAData(
-                                            playerId,
-                                            sender.getAddress().getAddress().getHostAddress(),
-                                            setupResult.secret(),
-                                            setupResult.recoveryCodes(),
-                                            new ArrayList<>(),
-                                            false
-                                    );
-                                    if (!twoFactorService.verifyAndEnableTwoFactor(player2FAData, code)) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
-                                        sounds.get("player-2fa-invalid-code").play(sender);
-                                        return;
-                                    }
+                                            final Player2FAData player2FAData = new Player2FAData(
+                                                    playerId,
+                                                    sender.getAddress().getAddress().getHostAddress(),
+                                                    setupResult.secret(),
+                                                    setupResult.recoveryCodes(),
+                                                    new ArrayList<>(),
+                                                    false
+                                            );
+                                            if (!twoFactorService.verifyAndEnableTwoFactor(player2FAData, code)) {
+                                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
+                                                sounds.get("player-2fa-invalid-code").play(sender);
+                                                return;
+                                            }
 
-                                    player2FADataManager.add(playerId, player2FAData);
-                                    player2FADataManager.saveValue(player2FAData);
-                                    player2FADataManager.removeSetupRequest(playerId);
+                                            player2FADataManager.add(playerId, player2FAData);
+                                            player2FADataManager.saveValue(player2FAData);
+                                            player2FADataManager.removeSetupRequest(playerId);
 
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_SUCCESS.get()));
-                                    sounds.get("player-2fa-setup-success").play(sender);
-                                    new Player2FASuccessfulSetupEvent(playerId, player2FAData).callEvent();
-                                    return;
-                                }
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_SUCCESS.get()));
+                                            sounds.get("player-2fa-setup-success").play(sender);
+                                            new Player2FASuccessfulSetupEvent(playerId, player2FAData).callEvent();
+                                            return;
+                                        }
 
-                                final Player2FAData player2FAData = player2FADataManager.getVerificationRequest(playerId);
-                                if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
-                                    sounds.get("player-2fa-not-enabled").play(sender);
-                                    return;
-                                }
+                                        final Player2FAData player2FAData = player2FADataManager.getVerificationRequest(playerId);
+                                        if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
+                                            sounds.get("player-2fa-not-enabled").play(sender);
+                                            return;
+                                        }
 
-                                final boolean success = twoFactorService.verifyTotpCode(player2FAData, code);
-                                if (success) {
-                                    player2FAData.setIpAddress(sender.getAddress().getAddress().getHostAddress());
-                                    player2FADataManager.saveValue(player2FAData);
+                                        final boolean success = twoFactorService.verifyTotpCode(player2FAData, code);
+                                        if (success) {
+                                            player2FAData.setIpAddress(sender.getAddress().getAddress().getHostAddress());
+                                            player2FADataManager.saveValue(player2FAData);
 
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_SUCCESS.get()));
-                                    sounds.get("player-2fa-verify-success").play(sender);
-                                    player2FADataManager.removeWaitingForVerification(playerId);
-                                } else {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
-                                    sounds.get("player-2fa-invalid-code").play(sender);
-                                }
-                            }));
-                        })
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_SUCCESS.get()));
+                                            sounds.get("player-2fa-verify-success").play(sender);
+                                            player2FADataManager.removeWaitingForVerification(playerId);
+                                        } else {
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
+                                            sounds.get("player-2fa-invalid-code").play(sender);
+                                        }
+                                    }));
+                                })
                 )
                 .register();
     }
