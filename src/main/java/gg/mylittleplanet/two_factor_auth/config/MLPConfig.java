@@ -9,9 +9,11 @@ import java.io.File;
 
 
 public class MLPConfig extends ConfigPropertyClass {
+    public static MLPConfig INSTANCE;
 
     public MLPConfig() {
         super(MLP2FA.INSTANCE, MLP2FA.INSTANCE.getFileLoader().loadSingleFile(new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
+        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");

@@ -7,9 +7,11 @@ import gg.mylittleplanet.two_factor_auth.MLP2FA;
 import java.io.File;
 
 public class MLPMessages extends ConfigPropertyClass {
+    public static MLPMessages INSTANCE;
 
     public MLPMessages() {
         super(MLP2FA.INSTANCE, MLP2FA.INSTANCE.getFileLoader().loadSingleFile(new File(MLP2FA.INSTANCE.getDataFolder(), "messages.yml")));
+        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
