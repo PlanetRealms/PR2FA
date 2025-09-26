@@ -8,7 +8,6 @@ import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
@@ -33,7 +32,6 @@ import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
@@ -57,7 +55,6 @@ public final class MLP2FA extends JavaPlugin {
     private RabbitManager rabbitManager;
     private EventBus<ProxyEvent> localEventBus;
     private ProxyEventBus proxyEventBus;
-    private RabbitListener<ProxyEvent> rabbitListener;
 
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
@@ -133,17 +130,9 @@ public final class MLP2FA extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
             this.proxyEventBus = new ProxyEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
-            try {
-                final String queueName = serverId + ".events";
-                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
-                // all events will also be run asynchronously in their respective listeners
-                this.rabbitListener.startListening(queueName);
-                future.complete(null);
-            } catch (IOException e) {
-                this.getLogger().log(Level.SEVERE, "Error initializing RabbitMQ", e);
-                future.completeExceptionally(e);
-            }
+            final String queueName = serverId + ".events";
+            this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
+            future.complete(null);
         }));
 
         return future;
