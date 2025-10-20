@@ -130,7 +130,7 @@ public final class MLP2FA extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
             this.proxyEventBus = new ProxyEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
-            final String queueName = serverId + ".events";
+            final String queueName = serverId + ".2fa_events";
             this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
             future.complete(null);
         }));
