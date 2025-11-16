@@ -14,7 +14,6 @@ public class MLPMessages extends ConfigPropertyClass {
         INSTANCE = this;
     }
 
-    // FIXME add to config
     public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
 
     public static final ConfigProperty<String> PLAYER_2FA_INVALID_CODE_FORMAT = new ConfigProperty<>("player-2fa-invalid-code-format");
