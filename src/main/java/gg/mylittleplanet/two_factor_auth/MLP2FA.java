@@ -29,6 +29,7 @@ import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -113,7 +114,8 @@ public final class MLP2FA extends JavaPlugin {
                 RabbitMQ.USERNAME.get(),
                 RabbitMQ.PASSWORD.get(),
                 RabbitMQ.HOST.get(),
-                RabbitMQ.PORT.get()
+                RabbitMQ.PORT.get(),
+                Bukkit::shutdown
         );
 
         final CompletableFuture<Void> future = new CompletableFuture<>();
