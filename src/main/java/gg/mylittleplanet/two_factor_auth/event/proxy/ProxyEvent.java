@@ -10,8 +10,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public abstract class ProxyEvent implements RabbitEvent {
 
-    @Override
-    public @NotNull String getInstanceId() {
+    public @NotNull String getOriginServerId() {
         return MLP2FA.INSTANCE.getServerId();
     }
 }
