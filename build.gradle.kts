@@ -21,7 +21,6 @@ dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
-    implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")
 
     implementation("dev.samstevens.totp:totp:1.7.1") {
         exclude(group = "com.beust", module = "jcommander")

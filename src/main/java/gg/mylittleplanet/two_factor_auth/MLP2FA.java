@@ -13,6 +13,7 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -23,7 +24,6 @@ import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.two_factor_auth.config.MLPSounds;
 import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEvent;
 import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEventBus;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
@@ -34,6 +34,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
@@ -76,7 +77,12 @@ public final class MLP2FA extends JavaPlugin {
                 .enableComplexMapKeySerialization()
                 .create();
 
-        this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.sounds = new MLPSounds(
+                fileLoader,
+                new File(this.getDataFolder(), "sounds.json"),
+                dataSavingManager,
+                gson
+        );
         this.sounds.loadAction(true);
         initializeAll(MLPConfig.class);
         initializeAll(MLPMessages.class);
