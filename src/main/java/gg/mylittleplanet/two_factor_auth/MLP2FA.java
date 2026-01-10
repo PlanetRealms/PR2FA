@@ -8,12 +8,15 @@ import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
+import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -24,8 +27,6 @@ import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEvent;
-import gg.mylittleplanet.two_factor_auth.event.proxy.ProxyEventBus;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
@@ -55,11 +56,11 @@ public final class MLP2FA extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
     private Datastore mongoDatastore;
 
-    private final EventRegistry<ProxyEvent> localEventRegistry = new SimpleEventRegistry<>(ProxyEvent.class);
+    private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private RabbitManager rabbitManager;
-    private EventBus<ProxyEvent> localEventBus;
-    private ProxyEventBus proxyEventBus;
-    private RabbitListener<ProxyEvent> rabbitListener;
+    private EventBus<RabbitEvent> localEventBus;
+    private ProtocolEventBus proxyEventBus;
+    private RabbitListener<RabbitEvent> rabbitListener;
 
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
@@ -86,7 +87,7 @@ public final class MLP2FA extends JavaPlugin {
         this.sounds.loadAction(true);
         initializeAll(MLPConfig.class);
         initializeAll(MLPMessages.class);
-        this.serverId = MLPConfig.SERVER_ID.get();
+        this.serverId = MLPToolkit.INSTANCE.getServerId();
 
         UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
         UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
@@ -144,7 +145,7 @@ public final class MLP2FA extends JavaPlugin {
             try {
                 final String queueName = serverId + ".2fa_events";
 
-                this.proxyEventBus = new ProxyEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+                this.proxyEventBus = new ProtocolEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
 
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
                 // Even though we don't need to listen to any 2FA events from proxy, we still need this so it acknowledges
