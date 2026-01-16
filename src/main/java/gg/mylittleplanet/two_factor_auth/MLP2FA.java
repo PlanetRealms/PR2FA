@@ -143,7 +143,7 @@ public final class MLP2FA extends JavaPlugin {
 
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
-                final String queueName = serverId + ".2fa_events";
+                final String queueName = serverId + ".2fa.events";
 
                 this.proxyEventBus = new ProtocolEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
 

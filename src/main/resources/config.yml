@@ -22,4 +22,4 @@ rabbitmq:
   port: 5672
   username: guest
   password: guest
-  events-exchange: mylittleplanet.2fa_events
+  events-exchange: mylittleplanet.2fa.events
