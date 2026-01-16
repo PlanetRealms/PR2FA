@@ -1,7 +1,6 @@
 package gg.mylittleplanet.two_factor_auth;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
@@ -27,6 +26,7 @@ import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
+import gg.mylittleplanet.two_factor_auth.gson.GsonFactory;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
 import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
@@ -51,6 +51,7 @@ public final class MLP2FA extends JavaPlugin {
     private FileLoader fileLoader;
     private PluginMessagingChannel pluginMessagingChannel;
 
+    private final GsonFactory gsonFactory = new GsonFactory();
     private Gson gson;
     private MLPSounds sounds;
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
@@ -68,15 +69,12 @@ public final class MLP2FA extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
     }
 
     @Override
     public void onEnable() {
-        this.gson = new GsonBuilder()
-                .serializeNulls()
-                .enableComplexMapKeySerialization()
-                .create();
+        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
+        this.gson = gsonFactory.newBuilder().create();
 
         this.sounds = new MLPSounds(
                 fileLoader,

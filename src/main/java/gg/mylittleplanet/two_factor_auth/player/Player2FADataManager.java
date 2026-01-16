@@ -22,7 +22,6 @@ import java.util.UUID;
  * Then for the rest of his stay, they are not cached.
  */
 public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FAData> {
-    private static final String PROXY_SERVER_ID = "proxy";
     private final Cache<UUID, TwoFactorSetupResult> setupCache = CacheBuilder.newBuilder()
             .build();
     private final Cache<UUID, Player2FAData> waitingForVerificationCache = CacheBuilder.newBuilder()
@@ -70,7 +69,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         setupCache.put(playerId, setupResult);
 
         // block velocity commands
-        plugin.getProxyEventBus().postToServer(new Upstream2FAVerifyStartEvent(playerId), PROXY_SERVER_ID);
+        plugin.getProxyEventBus().postToUpstream(new Upstream2FAVerifyStartEvent(playerId));
     }
 
     /**
@@ -94,7 +93,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         setupCache.invalidate(playerId);
 
         // unblock velocity commands
-        plugin.getProxyEventBus().postToServer(new Upstream2FAVerifySuccessEvent(playerId), PROXY_SERVER_ID);
+        plugin.getProxyEventBus().postToUpstream(new Upstream2FAVerifySuccessEvent(playerId));
     }
 
     /**
@@ -108,7 +107,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         waitingForVerificationCache.put(playerId, data);
 
         // block velocity commands
-        plugin.getProxyEventBus().postToServer(new Upstream2FAVerifyStartEvent(playerId), PROXY_SERVER_ID);
+        plugin.getProxyEventBus().postToUpstream(new Upstream2FAVerifyStartEvent(playerId));
     }
 
     /**
@@ -155,7 +154,7 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         waitingForVerificationCache.invalidate(playerId);
 
         // unblock velocity commands
-        plugin.getProxyEventBus().postToServer(new Upstream2FAVerifySuccessEvent(playerId), PROXY_SERVER_ID);
+        plugin.getProxyEventBus().postToUpstream(new Upstream2FAVerifySuccessEvent(playerId));
     }
 
     @Override
