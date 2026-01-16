@@ -36,7 +36,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
@@ -140,19 +139,12 @@ public final class MLP2FA extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
+
             try {
-                final String queueName = serverId + ".2fa.events";
-
                 this.proxyEventBus = new ProtocolEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
-
-                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
-                // Even though we don't need to listen to any 2FA events from proxy, we still need this so it acknowledges
-                // the events, because we use fanout exchange for all events meaning they go to all queues bound to it.
-                this.rabbitListener.startListening(queueName);
-
                 future.complete(null);
-            } catch (IOException e) {
-                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ listener", e);
+            } catch (Exception e) {
+                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ", e);
                 future.completeExceptionally(e);
             }
         }));
