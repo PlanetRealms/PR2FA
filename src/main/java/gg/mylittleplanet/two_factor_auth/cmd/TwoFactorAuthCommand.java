@@ -31,6 +31,7 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
+// FIXME implement cooldowns to prevent spamming the commands
 public class TwoFactorAuthCommand extends UsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
