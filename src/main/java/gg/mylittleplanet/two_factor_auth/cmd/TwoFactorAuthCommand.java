@@ -6,6 +6,7 @@ import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.two_factor_auth.cmd.arg.AuthCodeArgument;
@@ -31,19 +32,23 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
-// FIXME implement cooldowns to prevent spamming the commands
 public class TwoFactorAuthCommand extends UsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public TwoFactorAuthCommand() {
         super("2fa");
 
         this.then(new LiteralArgument("setup")
                         .executesPlayer((sender, args) -> {
+                            if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-setup", 1000))
+                                return;
+
                             final UUID playerId = sender.getUniqueId();
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 try {
                                     final Player2FAData player2FAData = player2FADataManager.get(playerId);
@@ -88,6 +93,9 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("cancelsetup")
                         .executesPlayer((sender, args) -> {
+                            if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-cancel-setup", 1000))
+                                return;
+
                             final UUID playerId = sender.getUniqueId();
 
                             if (sender.hasPermission(Player2FAData.PERMISSION)) {
@@ -113,6 +121,8 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                         new LiteralArgument("recovery"),
                         new GreedyStringArgument("recoveryCode")
                                 .executesPlayer((sender, args) -> {
+                                    if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-recovery", 1000))
+                                        return;
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                         final UUID playerId = sender.getUniqueId();
                                         String recoveryCode = args.getUnchecked(0);
@@ -143,6 +153,8 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("disable")
                         .executesPlayer((sender, args) -> {
+                            if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-disable", 1000))
+                                return;
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID playerId = sender.getUniqueId();
 
@@ -173,6 +185,8 @@ public class TwoFactorAuthCommand extends UsageCommandTree {
                         new LiteralArgument("verify"),
                         new AuthCodeArgument()
                                 .executesPlayer((sender, args) -> {
+                                    if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-verify", 1000))
+                                        return;
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                         final UUID playerId = sender.getUniqueId();
                                         final String code = args.getUnchecked(0);

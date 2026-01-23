@@ -15,6 +15,7 @@ public class MLPMessages extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
+    public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>("action-rate-limit");
 
     public static final ConfigProperty<String> PLAYER_2FA_INVALID_CODE_FORMAT = new ConfigProperty<>("player-2fa-invalid-code-format");
     public static final ConfigProperty<String> PLAYER_2FA_SETUP_START = new ConfigProperty<>("player-2fa-setup-start");

@@ -17,6 +17,7 @@ import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -62,6 +63,7 @@ public final class MLP2FA extends JavaPlugin {
     private ProtocolEventBus proxyEventBus;
     private RabbitListener<RabbitEvent> rabbitListener;
 
+    private PlayerActionCooldownManager playerActionCooldownManager;
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
 
@@ -100,15 +102,24 @@ public final class MLP2FA extends JavaPlugin {
                 MongoHandler.getCodecRegistry(null)
         );
         this.initializeMessageQueue();
-
-        this.pluginMessagingChannel = new PluginMessagingChannel(this);
-        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
-        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
+        this.initializeManagers();
 
         new TwoFactorAuthCommand();
         new AdminTwoFactorAuthCommand();
 
         new Player2FAListener();
+    }
+
+    private void initializeManagers() {
+        this.playerActionCooldownManager = new PlayerActionCooldownManager(
+                this,
+                taskScheduler,
+                MLPMessages.ACTION_RATE_LIMIT.get(),
+                sounds.get("action-rate-limit")
+        );
+        this.pluginMessagingChannel = new PluginMessagingChannel(this);
+        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
+        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
     }
 
     @Override
