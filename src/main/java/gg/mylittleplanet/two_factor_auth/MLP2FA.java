@@ -88,6 +88,7 @@ public final class MLP2FA extends JavaPlugin {
         initializeAll(MLPMessages.class);
         this.serverId = MLPToolkit.INSTANCE.getServerId();
 
+        // technically will be overridden by skyblock plugin if used, but this ensures this plugin can still function alone
         UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
         UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
