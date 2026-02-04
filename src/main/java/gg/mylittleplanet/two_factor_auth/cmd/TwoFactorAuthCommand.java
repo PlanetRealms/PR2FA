@@ -5,7 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -32,7 +32,7 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
-public class TwoFactorAuthCommand extends UsageCommandTree {
+public class TwoFactorAuthCommand extends PaperUsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

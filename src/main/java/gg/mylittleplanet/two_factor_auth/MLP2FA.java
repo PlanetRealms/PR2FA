@@ -16,7 +16,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.MLPToolkit;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -89,8 +89,8 @@ public final class MLP2FA extends JavaPlugin {
         this.serverId = MLPToolkit.INSTANCE.getServerId();
 
         // technically will be overridden by skyblock plugin if used, but this ensures this plugin can still function alone
-        UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
-        UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
+        PaperUsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
+        PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
                 MongoDB.URI.get(),
