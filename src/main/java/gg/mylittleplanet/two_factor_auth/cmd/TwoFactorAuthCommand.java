@@ -4,6 +4,7 @@ import dev.samstevens.totp.exceptions.QrGenerationException;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
@@ -32,6 +33,7 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
+@MLPCommand
 public class TwoFactorAuthCommand extends PaperUsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();

@@ -1,9 +1,11 @@
 package gg.mylittleplanet.two_factor_auth;
 
 import com.google.gson.Gson;
+import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
+import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
@@ -13,38 +15,40 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.MLPProtocolPlatform;
+import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.protocol.event.ProtocolEvent;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
+import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.two_factor_auth.cmd.AdminTwoFactorAuthCommand;
-import gg.mylittleplanet.two_factor_auth.cmd.TwoFactorAuthCommand;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.gson.GsonFactory;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
-import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
-import static gg.mylittleplanet.commons.utils.InitializeStatic.initializeAll;
-
 @Getter
-public final class MLP2FA extends JavaPlugin {
+public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
     public static MLP2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private String serverId;
@@ -57,11 +61,16 @@ public final class MLP2FA extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
     private Datastore mongoDatastore;
 
+    private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
+
     private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private RabbitManager rabbitManager;
     private EventBus<RabbitEvent> localEventBus;
     private ProtocolEventBus proxyEventBus;
     private RabbitListener<RabbitEvent> rabbitListener;
+
+    private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
+    private final Set<Listener> listeners = new HashSet<>();
 
     private PlayerActionCooldownManager playerActionCooldownManager;
     private Player2FADataManager player2FADataManager;
@@ -84,8 +93,8 @@ public final class MLP2FA extends JavaPlugin {
                 gson
         );
         this.sounds.loadAction(true);
-        initializeAll(MLPConfig.class);
-        initializeAll(MLPMessages.class);
+        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
+
         this.serverId = MLPToolkit.INSTANCE.getServerId();
 
         // technically will be overridden by skyblock plugin if used, but this ensures this plugin can still function alone
@@ -102,13 +111,12 @@ public final class MLP2FA extends JavaPlugin {
                 MongoDB.DATABASE.get(),
                 MongoHandler.getCodecRegistry(null)
         );
-        this.initializeMessageQueue();
-        this.initializeManagers();
+        this.initializeMessageQueue().thenAccept(v -> {
+            this.initializeManagers();
 
-        new TwoFactorAuthCommand();
-        new AdminTwoFactorAuthCommand();
-
-        new Player2FAListener();
+            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
+            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+        });
     }
 
     private void initializeManagers() {
@@ -162,5 +170,21 @@ public final class MLP2FA extends JavaPlugin {
         }));
 
         return future;
+    }
+
+    @Override
+    public void registerListener(@NotNull Object o) {
+        if (!(o instanceof Listener listener))
+            throw new IllegalArgumentException("Object is not a Bukkit Listener");
+
+        Bukkit.getPluginManager().registerEvents(listener, this);
+        this.listeners.add(listener);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<?> aClass, @NotNull EventSubscriber<?> eventSubscriber) {
+        this.localEventRegistry.subscribe((Class<E>) aClass, (EventSubscriber<E>) eventSubscriber);
+
     }
 }
