@@ -1,12 +1,16 @@
 package gg.mylittleplanet.two_factor_auth.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
+import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 
 import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
 
+@MLPCommand
 public class AdminTwoFactorAuthCommand extends PaperUsageCommandTree {
 
     public AdminTwoFactorAuthCommand() {
@@ -15,9 +19,10 @@ public class AdminTwoFactorAuthCommand extends PaperUsageCommandTree {
         this.withPermission("mlp.admin.command.admin2fa")
                 .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
-                            MLPConfig.INSTANCE.reload();
-                            MLPMessages.INSTANCE.reload();
+                            INSTANCE.getRegisteredConfigs().values().forEach(ConfigPropertyClass::reload);
                             INSTANCE.getSounds().reload(true);
+
+                            sender.sendMessage(ColorUtils.color("<green>2FA plugin configuration and messages reloaded successfully."));
                         })
                 )
                 .register();
