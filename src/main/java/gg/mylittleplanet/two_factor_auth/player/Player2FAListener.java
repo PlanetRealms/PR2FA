@@ -1,6 +1,7 @@
 package gg.mylittleplanet.two_factor_auth.player;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -39,6 +40,7 @@ import static gg.mylittleplanet.two_factor_auth.player.Player2FAData.PERMISSION;
  * Listener for player events related to two-factor authentication (2FA).
  * Blocks player actions if they are waiting for 2FA verification or setup.
  */
+@MLPListener
 public class Player2FAListener implements Listener {
     private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();

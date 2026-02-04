@@ -32,7 +32,6 @@ import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
 import gg.mylittleplanet.two_factor_auth.gson.GsonFactory;
 import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
-import gg.mylittleplanet.two_factor_auth.player.Player2FAListener;
 import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -112,14 +111,12 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
                 MongoDB.DATABASE.get(),
                 MongoHandler.getCodecRegistry(null)
         );
-        this.initializeMessageQueue();
-        this.initializeManagers();
+        this.initializeMessageQueue().thenAccept(v -> {
+            this.initializeManagers();
 
-        this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
-        MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
-
-
-        new Player2FAListener();
+            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
+            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+        });
     }
 
     private void initializeManagers() {
@@ -184,6 +181,7 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
         this.listeners.add(listener);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<?> aClass, @NotNull EventSubscriber<?> eventSubscriber) {
         this.localEventRegistry.subscribe((Class<E>) aClass, (EventSubscriber<E>) eventSubscriber);
