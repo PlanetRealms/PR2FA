@@ -125,6 +125,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                 .executesPlayer((sender, args) -> {
                                     if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-recovery", 1000))
                                         return;
+
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                         final UUID playerId = sender.getUniqueId();
                                         String recoveryCode = args.getUnchecked(0);
@@ -157,6 +158,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                         .executesPlayer((sender, args) -> {
                             if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-disable", 1000))
                                 return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID playerId = sender.getUniqueId();
 
@@ -189,6 +191,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                 .executesPlayer((sender, args) -> {
                                     if (!this.cooldownManager.addAndHandleActionCooldown(sender, "2fa-verify", 1000))
                                         return;
+
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                         final UUID playerId = sender.getUniqueId();
                                         final String code = args.getUnchecked(0);
