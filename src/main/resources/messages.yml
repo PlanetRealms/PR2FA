@@ -1,4 +1,5 @@
 command-incorrect-usage: "<red>Incorrect command usage! Please use <yellow>/<usage><red>."
+action-rate-limit: "<red>You are performing actions too quickly! Please wait a moment before trying again."
 player-2fa-invalid-code-format: "<red>Invalid 2FA code format! Please make sure to enter a valid 6-digit code from your authenticator app."
 player-2fa-setup-start: "<green>2FA setup started! You've been given a map with a QR code. Scan it with your authenticator app to get the code.
 <newline>After that, use the command <yellow>/2fa verify <code> <green>to complete the setup."
