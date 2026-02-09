@@ -42,6 +42,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.time.Duration;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -109,6 +110,7 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
                 MongoDB.PASSWORD.get(),
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
+                List.of(this.getClass().getPackageName()),
                 MongoHandler.getCodecRegistry(null)
         );
         this.initializeMessageQueue().thenAccept(v -> {
