@@ -110,9 +110,13 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
                 MongoDB.PASSWORD.get(),
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
-                List.of(this.getClass().getPackageName()),
+                List.of(this.getClass().getPackageName() + ".*"),
+                this.getClassLoader(),
                 MongoHandler.getCodecRegistry(null)
         );
+
+        System.out.println("2FA MAPPED CLASSES: " + mongoDatastore.getMapper().getMappedEntities());
+
         this.initializeMessageQueue().thenAccept(v -> {
             this.initializeManagers();
 
