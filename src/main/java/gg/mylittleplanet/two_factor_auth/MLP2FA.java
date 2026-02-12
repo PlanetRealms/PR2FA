@@ -111,8 +111,10 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
                 List.of(this.getClass().getPackageName()),
+                this.getClassLoader(),
                 MongoHandler.getCodecRegistry(null)
         );
+
         this.initializeMessageQueue().thenAccept(v -> {
             this.initializeManagers();
 
