@@ -10,7 +10,6 @@ import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
@@ -68,7 +67,6 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
     private RabbitManager rabbitManager;
     private EventBus<RabbitEvent> localEventBus;
     private ProtocolEventBus proxyEventBus;
-    private RabbitListener<RabbitEvent> rabbitListener;
 
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
@@ -156,16 +154,14 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
 
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
-                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
                     getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
-
             try {
-                this.proxyEventBus = new ProtocolEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+                this.proxyEventBus = new ProtocolEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId, localEventBus, localEventRegistry);
                 future.complete(null);
             } catch (Exception e) {
                 this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ", e);
@@ -186,7 +182,7 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
     }
 
     @Override
-    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E> subscriber) {
+    public <E extends ProtocolEvent, R> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
         this.localEventRegistry.subscribe(eventType, subscriber);
     }
 }
