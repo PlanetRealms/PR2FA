@@ -19,7 +19,7 @@ import java.util.UUID;
 @Getter
 @Entity(value = "players.2fa", useDiscriminator = false)
 public class Player2FAData {
-    public static final String PERMISSION = "mlp.staff.2fa";
+    public static final @NotNull String PERMISSION = "mlp.staff.2fa";
 
     @Id
     private @NotNull UUID playerId;
