@@ -1,7 +1,7 @@
 mongodb:
   host: 127.0.0.1
   port: 27017
-  auth: mylittleplanet
+  auth: admin
   username: worldmanager
   password: worldmanager
   database: mylittleplanet
