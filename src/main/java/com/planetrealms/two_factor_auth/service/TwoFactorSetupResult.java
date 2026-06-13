@@ -1,4 +1,4 @@
-package gg.mylittleplanet.two_factor_auth.service;
+package com.planetrealms.two_factor_auth.service;
 
 import org.jetbrains.annotations.NotNull;
 

@@ -1,9 +1,9 @@
-package gg.mylittleplanet.two_factor_auth.item;
+package com.planetrealms.two_factor_auth.item;
 
-import gg.mylittleplanet.morepersistentdatatypes.DataType;
-import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.two_factor_auth.MLP2FA;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
+import com.planetrealms.morepersistentdatatypes.DataType;
+import com.planetrealms.toolkit.pdc.key.IPDCKey;
+import com.planetrealms.two_factor_auth.PR2FA;
+import com.planetrealms.two_factor_auth.config.PRConfig;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ import java.util.Objects;
 public class QRCodeMapItem {
 
     public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage, @NotNull String code) throws IOException {
-        final ItemStack mapItem = MLPConfig.MAP_ITEM.get().clone()
+        final ItemStack mapItem = PRConfig.MAP_ITEM.get().clone()
                 .builder()
                 .pdcKey(Key.INSTANCE, true)
                 .hideFlags()
@@ -72,6 +72,6 @@ public class QRCodeMapItem {
 
         private final String key = "2fa_qr_code_map";
         private final PersistentDataType<?,?> type = DataType.BOOLEAN;
-        private final JavaPlugin instance = MLP2FA.INSTANCE;
+        private final JavaPlugin instance = PR2FA.INSTANCE;
     }
 }

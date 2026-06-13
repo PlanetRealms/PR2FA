@@ -1,4 +1,4 @@
-package gg.mylittleplanet.two_factor_auth.item;
+package com.planetrealms.two_factor_auth.item;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

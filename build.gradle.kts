@@ -20,7 +20,7 @@ java {
 dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
 
-    compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
+    compileOnly("com.planetrealms:PRToolkit:0.3-SNAPSHOT:all")
 
     implementation("dev.samstevens.totp:totp:1.7.1") {
         exclude(group = "com.beust", module = "jcommander")
@@ -31,7 +31,7 @@ dependencies {
     implementation("commons-codec:commons-codec:1.15")
 }
 
-group = "gg.mylittleplanet"
+group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "2fa"
 java.sourceCompatibility = JavaVersion.VERSION_21

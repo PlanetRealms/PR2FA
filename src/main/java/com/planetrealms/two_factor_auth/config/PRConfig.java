@@ -1,17 +1,17 @@
-package gg.mylittleplanet.two_factor_auth.config;
+package com.planetrealms.two_factor_auth.config;
 
-import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
-import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.two_factor_auth.MLP2FA;
+import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.config.property.ConfigItemBuilderConfigProperty;
+import com.planetrealms.toolkit.config.property.ConfigProperty;
+import com.planetrealms.two_factor_auth.PR2FA;
 
 import java.io.File;
 
 
-public class MLPConfig extends ConfigPropertyClass {
+public class PRConfig extends ConfigPropertyClass {
 
-    public MLPConfig() {
-        super(MLP2FA.INSTANCE, MLP2FA.INSTANCE.getFileLoader().loadSingleFile(new File(MLP2FA.INSTANCE.getDataFolder(), "config.yml")));
+    public PRConfig() {
+        super(PR2FA.INSTANCE, PR2FA.INSTANCE.getFileLoader().loadSingleFile(new File(PR2FA.INSTANCE.getDataFolder(), "config.yml")));
     }
 
     public static class MongoDB {

@@ -1,15 +1,15 @@
-package gg.mylittleplanet.two_factor_auth.player;
+package com.planetrealms.two_factor_auth.player;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
-import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.protocol.event.two_factor_auth.Upstream2FAVerifyStartEvent;
-import gg.mylittleplanet.protocol.event.two_factor_auth.Upstream2FAVerifySuccessEvent;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.two_factor_auth.MLP2FA;
-import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
-import gg.mylittleplanet.two_factor_auth.service.TwoFactorSetupResult;
+import com.planetrealms.commons.mongo.MongoDataMapManager;
+import com.planetrealms.morphia.Datastore;
+import com.planetrealms.protocol.event.two_factor_auth.Upstream2FAVerifyStartEvent;
+import com.planetrealms.protocol.event.two_factor_auth.Upstream2FAVerifySuccessEvent;
+import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.two_factor_auth.PR2FA;
+import com.planetrealms.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
+import com.planetrealms.two_factor_auth.service.TwoFactorSetupResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,9 +32,9 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
                 }
             })
             .build();
-    private final MLP2FA plugin;
+    private final PR2FA plugin;
 
-    public Player2FADataManager(@NotNull MLP2FA plugin,
+    public Player2FADataManager(@NotNull PR2FA plugin,
                                 @NotNull Datastore datastore
     ) {
         super(

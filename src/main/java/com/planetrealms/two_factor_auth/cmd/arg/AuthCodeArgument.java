@@ -1,9 +1,9 @@
-package gg.mylittleplanet.two_factor_auth.cmd.arg;
+package com.planetrealms.two_factor_auth.cmd.arg;
 
-import gg.mylittleplanet.commandapi.arguments.CustomArgument;
-import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
+import com.planetrealms.commandapi.arguments.CustomArgument;
+import com.planetrealms.commandapi.arguments.GreedyStringArgument;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.two_factor_auth.config.PRMessages;
 
 import java.util.regex.Pattern;
 
@@ -21,7 +21,7 @@ public class AuthCodeArgument extends CustomArgument<String, String> {
             final String code = info.currentInput().replace(" ", "");
             if (!SIX_DIGIT_PATTERN.matcher(code).matches()) {
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_2FA_INVALID_CODE_FORMAT.get()
+                        PRMessages.PLAYER_2FA_INVALID_CODE_FORMAT.get()
                 ));
             }
             return code;

@@ -4,7 +4,7 @@ mongodb:
   auth: admin
   username: worldmanager
   password: worldmanager
-  database: mylittleplanet
+  database: planetrealms
   uri: ''
 
 map:
@@ -22,4 +22,4 @@ rabbitmq:
   port: 5672
   username: guest
   password: guest
-  events-exchange: mylittleplanet.2fa.events
+  events-exchange: planetrealms.2fa.events

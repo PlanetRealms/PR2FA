@@ -1,4 +1,4 @@
-package gg.mylittleplanet.two_factor_auth.event;
+package com.planetrealms.two_factor_auth.event;
 
 import lombok.Getter;
 import org.bukkit.Bukkit;

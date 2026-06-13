@@ -1,24 +1,24 @@
-package gg.mylittleplanet.two_factor_auth.cmd;
+package com.planetrealms.two_factor_auth.cmd;
 
 import dev.samstevens.totp.exceptions.QrGenerationException;
-import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
-import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.annotation.MLPCommand;
-import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.two_factor_auth.cmd.arg.AuthCodeArgument;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
-import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.two_factor_auth.event.Player2FASuccessfulSetupEvent;
-import gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem;
-import gg.mylittleplanet.two_factor_auth.player.Player2FAData;
-import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
-import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
-import gg.mylittleplanet.two_factor_auth.service.TwoFactorSetupResult;
+import com.planetrealms.commandapi.arguments.GreedyStringArgument;
+import com.planetrealms.commandapi.arguments.LiteralArgument;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.two_factor_auth.cmd.arg.AuthCodeArgument;
+import com.planetrealms.two_factor_auth.config.PRConfig;
+import com.planetrealms.two_factor_auth.config.PRMessages;
+import com.planetrealms.two_factor_auth.event.Player2FASuccessfulSetupEvent;
+import com.planetrealms.two_factor_auth.item.QRCodeMapItem;
+import com.planetrealms.two_factor_auth.player.Player2FAData;
+import com.planetrealms.two_factor_auth.player.Player2FADataManager;
+import com.planetrealms.two_factor_auth.service.TwoFactorAuthService;
+import com.planetrealms.two_factor_auth.service.TwoFactorSetupResult;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -31,14 +31,14 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.logging.Level;
 
-import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
+import static com.planetrealms.two_factor_auth.PR2FA.INSTANCE;
 
-@MLPCommand
+@PRCommand
 public class TwoFactorAuthCommand extends PaperUsageCommandTree {
     private final TwoFactorAuthService twoFactorService = INSTANCE.getTwoFactorAuthService();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final MLPSounds sounds = INSTANCE.getSounds();
+    private final PRSounds sounds = INSTANCE.getSounds();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public TwoFactorAuthCommand() {
@@ -55,7 +55,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                 try {
                                     final Player2FAData player2FAData = player2FADataManager.get(playerId);
                                     if (player2FAData != null && player2FAData.isTwoFactorEnabled()) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ALREADY_SETUP.get()));
+                                        sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_ALREADY_SETUP.get()));
                                         sounds.get("player-2fa-already-setup").play(sender);
                                         return;
                                     }
@@ -73,7 +73,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                         // Give the player the map
                                         final PlayerInventory inventory = sender.getInventory();
 
-                                        final int mapSlot = MLPConfig.MAP_SLOT.get();
+                                        final int mapSlot = PRConfig.MAP_SLOT.get();
                                         inventory.setItem(mapSlot, mapItem);
                                         inventory.setHeldItemSlot(mapSlot);
 
@@ -82,12 +82,12 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
 
                                         sender.teleportAsync(location);
 
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_START.get()));
+                                        sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_SETUP_START.get()));
                                         sounds.get("player-2fa-setup-start").play(sender);
                                     }));
                                 } catch (QrGenerationException | IOException e) {
                                     sounds.get("player-2fa-failed-to-generate-qr-code").play(sender);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FAILED_TO_GENERATE_QR_CODE.get()));
+                                    sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_FAILED_TO_GENERATE_QR_CODE.get()));
                                     INSTANCE.getLogger().log(Level.SEVERE, "Failed to generate QR code", e);
                                 }
                             }));
@@ -101,13 +101,13 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                             final UUID playerId = sender.getUniqueId();
 
                             if (sender.hasPermission(Player2FAData.PERMISSION)) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_CANNOT_CANCEL_SETUP.get()));
+                                sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_CANNOT_CANCEL_SETUP.get()));
                                 sounds.get("player-2fa-cannot-cancel-setup").play(sender);
                                 return;
                             }
 
                             if (!player2FADataManager.isWaitingForSetup(playerId)) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_WAITING_FOR_SETUP.get()));
+                                sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_NOT_WAITING_FOR_SETUP.get()));
                                 sounds.get("player-2fa-not-waiting-for-setup").play(sender);
                                 return;
                             }
@@ -115,7 +115,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                             player2FADataManager.removeSetupRequest(playerId);
                             // removeQRCodeMapItem(sender);
 
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_CANCELLED.get()));
+                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_SETUP_CANCELLED.get()));
                             sounds.get("player-2fa-setup-cancelled").play(sender);
                         })
                 )
@@ -134,7 +134,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
 
                                         final Player2FAData player2FAData = player2FADataManager.get(playerId);
                                         if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_NOT_ENABLED.get()));
                                             sounds.get("player-2fa-not-enabled").play(sender);
                                             return;
                                         }
@@ -145,10 +145,10 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                             player2FADataManager.remove(playerId);
                                             player2FADataManager.removeWaitingForVerification(playerId);
 
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_SUCCESS.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_RECOVERY_SUCCESS.get()));
                                             sounds.get("player-2fa-recovery-success").play(sender);
                                         } else {
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_FAILED.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_RECOVERY_FAILED.get()));
                                             sounds.get("player-2fa-recovery-failed").play(sender);
                                         }
                                     }));
@@ -164,14 +164,14 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
 
                                 final Player2FAData player2FAData = player2FADataManager.get(playerId);
                                 if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
+                                    sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_NOT_ENABLED.get()));
                                     sounds.get("player-2fa-not-enabled").play(sender);
                                     return;
                                 }
 
                                 // staff cannot disable 2FA
                                 if (sender.hasPermission(Player2FAData.PERMISSION)) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_CANNOT_DISABLE.get()));
+                                    sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_CANNOT_DISABLE.get()));
                                     sounds.get("player-2fa-cannot-disable").play(sender);
                                     return;
                                 }
@@ -180,7 +180,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                 twoFactorService.disableTwoFactor(player2FAData);
                                 player2FADataManager.saveValue(player2FAData);
 
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_DISABLED.get()));
+                                sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_DISABLED.get()));
                                 sounds.get("player-2fa-disabled").play(sender);
                             }));
                         })
@@ -210,7 +210,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                                     false
                                             );
                                             if (!twoFactorService.verifyAndEnableTwoFactor(player2FAData, code)) {
-                                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
+                                                sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_INVALID_CODE.get()));
                                                 sounds.get("player-2fa-invalid-code").play(sender);
                                                 return;
                                             }
@@ -219,7 +219,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                             player2FADataManager.saveValue(player2FAData);
                                             player2FADataManager.removeSetupRequest(playerId);
 
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_SUCCESS.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_SETUP_SUCCESS.get()));
                                             sounds.get("player-2fa-setup-success").play(sender);
                                             new Player2FASuccessfulSetupEvent(playerId, player2FAData).callEvent();
                                             return;
@@ -227,7 +227,7 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
 
                                         final Player2FAData player2FAData = player2FADataManager.getVerificationRequest(playerId);
                                         if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_NOT_ENABLED.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_NOT_ENABLED.get()));
                                             sounds.get("player-2fa-not-enabled").play(sender);
                                             return;
                                         }
@@ -237,11 +237,11 @@ public class TwoFactorAuthCommand extends PaperUsageCommandTree {
                                             player2FAData.setIpAddress(sender.getAddress().getAddress().getHostAddress());
                                             player2FADataManager.saveValue(player2FAData);
 
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_SUCCESS.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_VERIFY_SUCCESS.get()));
                                             sounds.get("player-2fa-verify-success").play(sender);
                                             player2FADataManager.removeWaitingForVerification(playerId);
                                         } else {
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_INVALID_CODE.get()));
+                                            sender.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_INVALID_CODE.get()));
                                             sounds.get("player-2fa-invalid-code").play(sender);
                                         }
                                     }));

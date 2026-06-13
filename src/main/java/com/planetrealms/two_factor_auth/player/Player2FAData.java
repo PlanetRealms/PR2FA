@@ -1,7 +1,7 @@
-package gg.mylittleplanet.two_factor_auth.player;
+package com.planetrealms.two_factor_auth.player;
 
-import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.morphia.annotations.Id;
+import com.planetrealms.morphia.annotations.Entity;
+import com.planetrealms.morphia.annotations.Id;
 import lombok.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ import java.util.UUID;
 @Getter
 @Entity(value = "players.2fa", useDiscriminator = false)
 public class Player2FAData {
-    public static final @NotNull String PERMISSION = "mlp.staff.2fa";
+    public static final @NotNull String PERMISSION = "pr.staff.2fa";
 
     @Id
     private @NotNull UUID playerId;

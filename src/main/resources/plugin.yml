@@ -1,8 +1,8 @@
-name: MLP2FA
+name: PR2FA
 version: '${version}'
-main: gg.mylittleplanet.two_factor_auth.MLP2FA
+main: com.planetrealms.two_factor_auth.PR2FA
 api-version: '1.21'
 authors:
   - Wega
 depend:
-  - MLPToolkit
+  - PRToolkit

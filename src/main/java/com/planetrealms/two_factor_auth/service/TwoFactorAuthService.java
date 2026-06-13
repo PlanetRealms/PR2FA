@@ -1,7 +1,7 @@
-package gg.mylittleplanet.two_factor_auth.service;
+package com.planetrealms.two_factor_auth.service;
 
 import dev.samstevens.totp.exceptions.QrGenerationException;
-import gg.mylittleplanet.two_factor_auth.player.Player2FAData;
+import com.planetrealms.two_factor_auth.player.Player2FAData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,37 +1,37 @@
-package gg.mylittleplanet.two_factor_auth;
+package com.planetrealms.two_factor_auth;
 
 import com.google.gson.Gson;
-import gg.mylittleplanet.commandapi.ExecutableCommand;
-import gg.mylittleplanet.commons.data.DataSavingManager;
-import gg.mylittleplanet.commons.file.FileLoader;
-import gg.mylittleplanet.commons.mongo.MongoHandler;
-import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.event.EventSubscription;
-import gg.mylittleplanet.event.bus.EventBus;
-import gg.mylittleplanet.event.bus.SimpleEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
-import gg.mylittleplanet.event.registry.EventRegistry;
-import gg.mylittleplanet.event.registry.SimpleEventRegistry;
-import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.protocol.MLPProtocolPlatform;
-import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection;
-import gg.mylittleplanet.protocol.event.ProtocolEvent;
-import gg.mylittleplanet.protocol.event.ProtocolEventBus;
-import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.toolkit.MLPToolkit;
-import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
-import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig.MongoDB;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig.RabbitMQ;
-import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.two_factor_auth.gson.GsonFactory;
-import gg.mylittleplanet.two_factor_auth.player.Player2FADataManager;
-import gg.mylittleplanet.two_factor_auth.service.TwoFactorAuthService;
+import com.planetrealms.commandapi.ExecutableCommand;
+import com.planetrealms.commons.data.DataSavingManager;
+import com.planetrealms.commons.file.FileLoader;
+import com.planetrealms.commons.mongo.MongoHandler;
+import com.planetrealms.event.EventSubscriber;
+import com.planetrealms.event.EventSubscription;
+import com.planetrealms.event.bus.EventBus;
+import com.planetrealms.event.bus.SimpleEventBus;
+import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
+import com.planetrealms.event.impl.rabbitmq.RabbitManager;
+import com.planetrealms.event.registry.EventRegistry;
+import com.planetrealms.event.registry.SimpleEventRegistry;
+import com.planetrealms.morphia.Datastore;
+import com.planetrealms.protocol.PRProtocolPlatform;
+import com.planetrealms.protocol.annotation.reflection.PRAnnotationsReflection;
+import com.planetrealms.protocol.event.ProtocolEvent;
+import com.planetrealms.protocol.event.ProtocolEventBus;
+import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.toolkit.PRToolkit;
+import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
+import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.two_factor_auth.config.PRConfig.MongoDB;
+import com.planetrealms.two_factor_auth.config.PRConfig.RabbitMQ;
+import com.planetrealms.two_factor_auth.config.PRMessages;
+import com.planetrealms.two_factor_auth.gson.GsonFactory;
+import com.planetrealms.two_factor_auth.player.Player2FADataManager;
+import com.planetrealms.two_factor_auth.service.TwoFactorAuthService;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
@@ -48,8 +48,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 @Getter
-public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
-    public static MLP2FA INSTANCE;
+public final class PR2FA extends JavaPlugin implements PRProtocolPlatform {
+    public static PR2FA INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private String serverId;
     private FileLoader fileLoader;
@@ -57,7 +57,7 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
 
     private final GsonFactory gsonFactory = new GsonFactory();
     private Gson gson;
-    private MLPSounds sounds;
+    private PRSounds sounds;
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(3));
     private Datastore mongoDatastore;
 
@@ -85,19 +85,19 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.gson = gsonFactory.newBuilder().create();
 
-        this.sounds = new MLPSounds(
+        this.sounds = new PRSounds(
                 fileLoader,
                 new File(this.getDataFolder(), "sounds.json"),
                 dataSavingManager,
                 gson
         );
         this.sounds.loadAction(true);
-        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
+        this.registeredConfigs = PRAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
 
-        this.serverId = MLPToolkit.INSTANCE.getServerId();
+        this.serverId = PRToolkit.INSTANCE.getServerId();
 
         // technically will be overridden by skyblock plugin if used, but this ensures this plugin can still function alone
-        PaperUsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
+        PaperUsageCommandTree.INCORRECT_USAGE_MSG = PRMessages.COMMAND_INCORRECT_USAGE.get();
         PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
@@ -116,8 +116,8 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
         this.initializeMessageQueue().thenAccept(v -> {
             this.initializeManagers();
 
-            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
-            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+            this.commands.addAll(PRAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
+            PRAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
         });
     }
 
@@ -125,12 +125,12 @@ public final class MLP2FA extends JavaPlugin implements MLPProtocolPlatform {
         this.playerActionCooldownManager = new PlayerActionCooldownManager(
                 this,
                 taskScheduler,
-                MLPMessages.ACTION_RATE_LIMIT.get(),
+                PRMessages.ACTION_RATE_LIMIT.get(),
                 sounds.get("action-rate-limit")
         );
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
-        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
+        this.twoFactorAuthService = new TwoFactorAuthService("PlanetRealms.com");
     }
 
     @Override

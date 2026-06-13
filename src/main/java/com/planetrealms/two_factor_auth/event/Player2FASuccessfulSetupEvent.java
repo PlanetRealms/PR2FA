@@ -1,6 +1,6 @@
-package gg.mylittleplanet.two_factor_auth.event;
+package com.planetrealms.two_factor_auth.event;
 
-import gg.mylittleplanet.two_factor_auth.player.Player2FAData;
+import com.planetrealms.two_factor_auth.player.Player2FAData;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;

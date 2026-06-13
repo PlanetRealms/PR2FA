@@ -1,13 +1,13 @@
-package gg.mylittleplanet.two_factor_auth.player;
+package com.planetrealms.two_factor_auth.player;
 
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.annotation.MLPListener;
-import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
-import gg.mylittleplanet.two_factor_auth.event.Player2FASuccessfulSetupEvent;
-import gg.mylittleplanet.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRListener;
+import com.planetrealms.toolkit.messaging_channel.PluginMessagingChannel;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import com.planetrealms.two_factor_auth.config.PRMessages;
+import com.planetrealms.two_factor_auth.event.Player2FASuccessfulSetupEvent;
+import com.planetrealms.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -32,15 +32,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
-import static gg.mylittleplanet.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;
-import static gg.mylittleplanet.two_factor_auth.player.Player2FAData.PERMISSION;
+import static com.planetrealms.two_factor_auth.PR2FA.INSTANCE;
+import static com.planetrealms.two_factor_auth.item.QRCodeMapItem.removeQRCodeMapItem;
+import static com.planetrealms.two_factor_auth.player.Player2FAData.PERMISSION;
 
 /**
  * Listener for player events related to two-factor authentication (2FA).
  * Blocks player actions if they are waiting for 2FA verification or setup.
  */
-@MLPListener
+@PRListener
 public class Player2FAListener implements Listener {
     private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
@@ -231,7 +231,7 @@ public class Player2FAListener implements Listener {
             pluginMessagingChannel.kickPlayer(
                     player,
                     player.getName(),
-                    ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_TIMEOUT.get())
+                    ColorUtils.color(PRMessages.PLAYER_2FA_VERIFY_TIMEOUT.get())
             );
         }
     }
@@ -248,7 +248,7 @@ public class Player2FAListener implements Listener {
 
     private void printRecoveryCodes(Player player, List<String> recoveryCodes) {
         final List<Component> codesComponents = new ArrayList<>();
-        final String codeEntry = MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST_ENTRY.get();
+        final String codeEntry = PRMessages.PLAYER_2FA_RECOVERY_CODES_LIST_ENTRY.get();
 
         for (String code : recoveryCodes) {
             codesComponents.add(ColorUtils.color(
@@ -260,7 +260,7 @@ public class Player2FAListener implements Listener {
         final Component joinedCodeEntries = Component.join(JoinConfiguration.newlines(), codesComponents);
 
         final Component finalMsg = ColorUtils.color(
-                MLPMessages.PLAYER_2FA_RECOVERY_CODES_LIST.get(),
+                PRMessages.PLAYER_2FA_RECOVERY_CODES_LIST.get(),
                 Placeholder.component("code_list", joinedCodeEntries),
                 Placeholder.parsed("all_codes", String.join(" ", recoveryCodes))
         );
@@ -271,6 +271,6 @@ public class Player2FAListener implements Listener {
         if (cancellable != null)
             cancellable.setCancelled(true);
 
-        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ACTION_CANCELLED.get()));
+        player.sendMessage(ColorUtils.color(PRMessages.PLAYER_2FA_ACTION_CANCELLED.get()));
     }
 }

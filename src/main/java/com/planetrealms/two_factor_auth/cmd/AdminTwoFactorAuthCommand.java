@@ -1,22 +1,20 @@
-package gg.mylittleplanet.two_factor_auth.cmd;
+package com.planetrealms.two_factor_auth.cmd;
 
-import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.annotation.MLPCommand;
-import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
-import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.two_factor_auth.config.MLPConfig;
-import gg.mylittleplanet.two_factor_auth.config.MLPMessages;
+import com.planetrealms.commandapi.arguments.LiteralArgument;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.config.ConfigPropertyClass;
 
-import static gg.mylittleplanet.two_factor_auth.MLP2FA.INSTANCE;
+import static com.planetrealms.two_factor_auth.PR2FA.INSTANCE;
 
-@MLPCommand
+@PRCommand
 public class AdminTwoFactorAuthCommand extends PaperUsageCommandTree {
 
     public AdminTwoFactorAuthCommand() {
         super("admin2fa");
 
-        this.withPermission("mlp.admin.command.admin2fa")
+        this.withPermission("pr.admin.command.admin2fa")
                 .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
                             INSTANCE.getRegisteredConfigs().values().forEach(ConfigPropertyClass::reload);
