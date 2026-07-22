@@ -1,9 +1,9 @@
 plugins {
     `java-library`
     `maven-publish`
-    id("io.freefair.lombok") version "8.14"
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.19"
-    id("com.gradleup.shadow") version "9.1.0"
+    id("io.freefair.lombok") version "9.5.0"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
+    id("com.gradleup.shadow") version "9.6.0"
 }
 
 repositories {
@@ -13,14 +13,16 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
+val javaVersion = 21
+
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
 
-    compileOnly("com.planetrealms:PRToolkit:0.3-SNAPSHOT:all")
+    compileOnly("com.planetrealms:PRToolkit-shadow:0.3-SNAPSHOT")
 
     implementation("dev.samstevens.totp:totp:1.7.1") {
         exclude(group = "com.beust", module = "jcommander")
@@ -34,24 +36,27 @@ dependencies {
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "2fa"
-java.sourceCompatibility = JavaVersion.VERSION_21
 
 publishing {
     publications {
-        create<MavenPublication>("maven") {
+        create<MavenPublication>("shadow") {
+            from(components["shadow"])
             groupId = group.toString()
-            artifactId = rootProject.name
-            version = version
-            from(components["java"])
+            // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
+            artifactId = rootProject.name + "-shadow"
+            version = version.toString()
         }
     }
 }
 
 tasks {
-    assemble {
-        dependsOn(reobfJar)
+    jar {
+        enabled = false
     }
-
+    shadowJar {
+        archiveClassifier.set("")
+    }
+    
     build {
         dependsOn(shadowJar)
     }
@@ -59,7 +64,7 @@ tasks {
     compileJava {
         options.encoding = Charsets.UTF_8.name()
 
-        options.release.set(21)
+        options.release.set(javaVersion)
     }
     javadoc {
         options.encoding = Charsets.UTF_8.name()
